@@ -40,44 +40,38 @@ namespace SistemaTecnico.Services
         {
             var incidencias = await _repository.ObtenerFinalizadasAsync();
 
-            return incidencias.Select(x =>
+            return incidencias.Select(x => new IncidenciaFinalizadaDto
             {
-                bool creadaYFinalizadaEnElMomento =
-                    x.UsuarioId == x.UsuarioFinalizadoId
-                    && x.FechaFinalizado.HasValue
-                    && x.Fecha == x.FechaFinalizado.Value;
+                Id = x.Id,
 
-                return new IncidenciaFinalizadaDto
-                {
-                    Id = x.Id,
+                // Fecha de creación
+                Fecha = x.Fecha,
 
-                    Fecha = x.Fecha,
+                // Usuario que creó la incidencia
+                Usuario = x.Usuario.NombreApellido,
 
-                    Usuario = x.Usuario.NombreApellido,
+                // Usuario que finalizó la incidencia
+                UsuarioFinalizado =
+                    x.UsuarioFinalizado?.NombreApellido ?? "-",
 
-                    UsuarioFinalizado =
-                        creadaYFinalizadaEnElMomento
-                        ? "-"
-                        : x.UsuarioFinalizado?.NombreApellido ?? "-",
+                // Fecha real de finalización
+                FechaFinalizado = x.FechaFinalizado,
 
-                    FechaFinalizado =
-                        creadaYFinalizadaEnElMomento
-                        ? null
-                        : x.FechaFinalizado,
+                Cliente =
+                    x.Cliente.NroCliente + " - " + x.Cliente.Nombre,
 
-                    Cliente = x.Cliente.NroCliente + " - " + x.Cliente.Nombre,
-                    Destino = x.Destino.Nombre,
-                    Asistencia = x.Asistencia.Nombre,
+                Destino = x.Destino.Nombre,
 
-                    Incidencia = x.Tarea.Descripcion,
+                Asistencia = x.Asistencia.Nombre,
 
-                    Otro = x.Otro,
+                Incidencia = x.Tarea.Descripcion,
 
-                    TrabajoRealizado =
-                        x.TrabajoRealizado,
+                Otro = x.Otro,
 
-                    Guardia = x.Guardia
-                };
+                TrabajoRealizado = x.TrabajoRealizado,
+
+                Guardia = x.Guardia
+
             }).ToList();
         }
 
