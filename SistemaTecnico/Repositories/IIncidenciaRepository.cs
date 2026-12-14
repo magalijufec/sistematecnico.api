@@ -1,4 +1,5 @@
-﻿using SistemaTecnico.Models;
+﻿using SistemaTecnico.DTO;
+using SistemaTecnico.Models;
 
 namespace SistemaTecnico.Repositories 
 { 

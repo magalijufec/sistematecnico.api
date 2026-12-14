@@ -45,6 +45,12 @@ namespace SistemaTecnico.Repositories
         public async Task<Incidencia?> ObtenerPorIdAsync(int id)
         {
             return await _context.Incidencias
+                .Include(x => x.Usuario)
+                .Include(x => x.UsuarioFinalizado)
+                .Include(x => x.Cliente)
+                .Include(x => x.Destino)
+                .Include(x => x.Asistencia)
+                .Include(x => x.Tarea)
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 

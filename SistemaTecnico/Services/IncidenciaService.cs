@@ -43,35 +43,23 @@ namespace SistemaTecnico.Services
             return incidencias.Select(x => new IncidenciaFinalizadaDto
             {
                 Id = x.Id,
-
                 // Fecha de creación
                 Fecha = x.Fecha,
-
-                // Usuario que creó la incidencia
                 Usuario = x.Usuario.NombreApellido,
-
-                // Usuario que finalizó la incidencia
-                UsuarioFinalizado =
-                    x.UsuarioFinalizado?.NombreApellido ?? "-",
-
-                // Fecha real de finalización
+                UsuarioId = x.UsuarioId,
+                UsuarioFinalizado = x.UsuarioFinalizado?.NombreApellido ?? "-",
                 FechaFinalizado = x.FechaFinalizado,
-
-                Cliente =
-                    x.Cliente.NroCliente + " - " + x.Cliente.Nombre,
-
+                Cliente = x.Cliente.NroCliente + " - " + x.Cliente.Nombre,
+                ClienteId = x.ClienteId,
                 Destino = x.Destino.Nombre,
-
+                DestinoId = x.DestinoId,
                 Asistencia = x.Asistencia.Nombre,
-
+                AsistenciaId = x.AsistenciaId,
                 Incidencia = x.Tarea.Descripcion,
-
+                IncidenciaId = x.TareaId,
                 Otro = x.Otro,
-
                 TrabajoRealizado = x.TrabajoRealizado,
-
                 Guardia = x.Guardia
-
             }).ToList();
         }
 
@@ -102,6 +90,52 @@ namespace SistemaTecnico.Services
             }
 
             await _repository.CrearAsync(incidencia);
+        }
+
+        public async Task EditarAsync(int id, EditarIncidenciaDto dto, int usuarioId)
+        {
+            // Buscar incidencia existente
+            Incidencia? incidencia = await _repository.ObtenerPorIdAsync(id);
+
+            if (incidencia == null)
+            {
+                throw new KeyNotFoundException("La incidencia no existe.");
+            }
+
+            // Validar usuario creador
+            if (incidencia.UsuarioId != usuarioId)
+            {
+                throw new UnauthorizedAccessException("Solo el usuario que creó la incidencia puede editarla.");
+            }
+
+            // Validar tiempo máximo de edición
+            // Este ejemplo supone que Fecha está guardada en UTC.
+            DateTime ahora = DateTime.UtcNow;
+
+            TimeSpan tiempoTranscurrido =
+                ahora - incidencia.Fecha;
+
+            if (tiempoTranscurrido < TimeSpan.Zero ||
+                tiempoTranscurrido >= TimeSpan.FromHours(1))
+            {
+                throw new InvalidOperationException(
+                    "La incidencia solo puede editarse durante la primera hora desde su creación."
+                );
+            }
+
+            // Actualizar campos permitidos
+            incidencia.ClienteId = dto.ClienteId!.Value;
+            incidencia.DestinoId = dto.DestinoId!.Value;
+            incidencia.AsistenciaId = dto.AsistenciaId!.Value;
+            incidencia.TareaId = dto.TareaId!.Value;
+
+            incidencia.Otro = dto.Otro;
+            incidencia.TrabajoRealizado = dto.TrabajoRealizado;
+            incidencia.Comentario = dto.Comentario;
+            incidencia.Guardia = dto.Guardia;
+
+            // Guardar cambios mediante Repository
+            await _repository.ActualizarAsync(incidencia);
         }
 
         public async Task FinalizarAsync(int incidenciaId, string trabajoRealizado)
@@ -157,6 +191,35 @@ namespace SistemaTecnico.Services
                         Nombre = x.Descripcion
                     })
                     .ToList()
+            };
+        }
+
+        public async Task<IncidenciaFinalizadaDto?> ObtenerPorIdAsync(int id)
+        {
+            Incidencia? incidencia = await _repository.ObtenerPorIdAsync(id);
+
+            if (incidencia == null)
+                return null;
+
+            return new IncidenciaFinalizadaDto
+            {
+                Id = incidencia.Id,
+                UsuarioId = incidencia.UsuarioId,
+                Fecha = incidencia.Fecha,
+                FechaFinalizado = incidencia.FechaFinalizado,
+                Usuario = incidencia.Usuario?.NombreApellido ?? "",
+                UsuarioFinalizado = incidencia.UsuarioFinalizado?.NombreApellido ?? "",
+                Cliente = incidencia.Cliente?.Nombre ?? "",
+                ClienteId = incidencia.ClienteId,
+                Destino = incidencia.Destino?.Nombre ?? "",
+                DestinoId = incidencia.DestinoId,
+                Asistencia = incidencia.Asistencia?.Nombre ?? "",
+                AsistenciaId = incidencia.AsistenciaId,
+                Incidencia = incidencia.Tarea?.Descripcion ?? "",
+                IncidenciaId = incidencia.TareaId,
+                Otro = incidencia.Otro,
+                TrabajoRealizado = incidencia.TrabajoRealizado,
+                Guardia = incidencia.Guardia
             };
         }
 

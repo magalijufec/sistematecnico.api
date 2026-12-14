@@ -18,6 +18,50 @@ namespace SistemaTecnico.Controllers
             _service = service;  
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> ObtenerPorId(int id)
+        {
+            var resultado = await _service.ObtenerPorIdAsync(id);
+
+            if (resultado == null)
+                return NotFound("Incidencia no encontrada.");
+
+            return Ok(resultado);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Editar(int id, [FromBody] EditarIncidenciaDto dto)
+        {
+            var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(usuarioIdClaim, out int usuarioId))
+            {
+                return Unauthorized("No se pudo identificar al usuario.");
+            }
+
+            try
+            {
+                await _service.EditarAsync(id, dto, usuarioId);
+
+                return Ok(new
+                {
+                    mensaje = "Incidencia actualizada correctamente."
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(403, ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpGet("pendientes")]
         public async Task<IActionResult> ObtenerPendientes()
         {
