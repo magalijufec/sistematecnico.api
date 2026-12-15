@@ -887,24 +887,23 @@ namespace SistemaTecnico.Services
             if (trabajo.Estado.Id != EstadosTrabajo.PendienteAprobacionTrabajo)
                 throw new InvalidOperationException("El trabajo debe estar en estado PendienteAprobacionTrabajo.");
 
-            EstadoTrabajo estado = await _estadoRepository.ObtenerPorIdAsync(EstadosTrabajo.Aprobado);
-            trabajo.Estado = estado;
+            trabajo.Estado = await _estadoRepository.ObtenerPorIdAsync(EstadosTrabajo.Aprobado);
+
+            await _trabajoRepository.ActualizarAsync(trabajo);
+
+            await _trabajoRepository.GuardarCambiosAsync();
 
             //se le avisa al tecnico
-            if (!string.IsNullOrWhiteSpace(trabajo.Tecnico.Email))
+            if (!string.IsNullOrWhiteSpace(trabajo.Tecnico?.Email))
             {
                 var html = TrabajoEmailTemplates.TrabajoAprobado(trabajo.Tecnico.NombreApellido, trabajo.Id,
                     $"{trabajo.Cliente?.NroCliente} {trabajo.Cliente?.Nombre}", trabajo.Tarea.Descripcion);
 
                 await _emailService.EnviarAsync(
-                    trabajo.Tecnico?.Email,
+                    trabajo.Tecnico.Email,
                     $"Trabajo aprobado #{trabajo.Id}",
                     html);
             }
-
-            await _trabajoRepository.ActualizarAsync(trabajo);
-
-            await _trabajoRepository.GuardarCambiosAsync();
 
             return true;
         }
