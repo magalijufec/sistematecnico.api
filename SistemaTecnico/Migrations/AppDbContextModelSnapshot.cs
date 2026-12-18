@@ -51,6 +51,40 @@ namespace SistemaTecnico.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SistemaTecnico.Models.AuditoriaAcceso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DireccionIP")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Navegador")
+                        .HasColumnType("text");
+
+                    b.Property<string>("NombreUsuario")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TipoEvento")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditoriaAccesos");
+                });
+
             modelBuilder.Entity("SistemaTecnico.Models.Ciudad", b =>
                 {
                     b.Property<int>("Id")

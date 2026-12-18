@@ -24,7 +24,10 @@ namespace SistemaTecnico.Services
             _passwordHasher = passwordHasher;
         }
 
-        public async Task<LoginResponseDTO?> LoginAsync(LoginDTO dto)
+        public async Task<LoginResponseDTO?> LoginAsync(
+            LoginDTO dto,
+            string ip,
+            string navegador)
         {
             var usuario = await _context.Usuarios
                 .Include(x => x.Perfil)
@@ -32,6 +35,36 @@ namespace SistemaTecnico.Services
                 .FirstOrDefaultAsync(x =>
                     x.UserName == dto.UserName &&
                     x.Activo);
+
+            bool accesoCorrecto = false;
+
+            if (usuario != null)
+            {
+                accesoCorrecto = BCrypt.Net.BCrypt.Verify(
+                    dto.Password,
+                    usuario.PasswordHash
+                );
+            }
+
+            // Registrar intento de acceso
+            var auditoria = new AuditoriaAcceso
+            {
+                UsuarioId = usuario?.Id,
+                NombreUsuario = dto.UserName,
+                DireccionIP = ip,
+                FechaHora = DateTime.UtcNow,
+                Navegador = navegador,
+                TipoEvento = accesoCorrecto
+                    ? "LOGIN_EXITOSO"
+                    : "LOGIN_FALLIDO"
+            };
+
+            _context.AuditoriaAccesos.Add(auditoria);
+
+            await _context.SaveChangesAsync();
+
+            if (!accesoCorrecto)
+                return null;
 
             if (usuario == null)
                 return null;

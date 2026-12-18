@@ -20,7 +20,16 @@ namespace SistemaTecnico.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDTO dto)
         {
-            var resultado = await _authService.LoginAsync(dto);
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString()
+                     ?? "DESCONOCIDA";
+
+            var navegador = Request.Headers.UserAgent.ToString();
+
+            var resultado = await _authService.LoginAsync(
+                dto,
+                ip,
+                navegador
+            );
 
             if (resultado == null)
             {

@@ -29,6 +29,9 @@ namespace SistemaTecnico.Data
         public DbSet<Asistencia> Asistencias { get; set; }
         public DbSet<Destino> Destinos { get; set; }
 
+        public DbSet<AuditoriaAcceso> AuditoriaAccesos { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

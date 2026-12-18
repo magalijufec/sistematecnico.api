@@ -4,9 +4,8 @@ namespace SistemaTecnico.Services
 {
     public interface IAuthService
     {
-        Task<LoginResponseDTO?> LoginAsync(LoginDTO dto);
-        Task CambiarPasswordAsync(
-            int idUsuario,
-            CambiarPasswordDTO dto);
+        Task<LoginResponseDTO?> LoginAsync(LoginDTO dto, string ip, string navegador);
+
+        Task CambiarPasswordAsync(int idUsuario, CambiarPasswordDTO dto);
     }
 }
